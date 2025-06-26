@@ -77,8 +77,13 @@ class RobotControl():
                 self.rate.sleep()
 
     def shutdownhook(self):
-        # works better than the rospy.is_shutdown()
+        rospy.loginfo("Shutdown: stopping robot...")
         self.ctrl_c = True
+        # Immediately publish zero velocity
+        stop_cmd = Twist()
+        self.vel_publisher.publish(stop_cmd)
+        # Give it time to send
+        rospy.sleep(0.5)
 
     def laser_callback(self, msg):
         self.laser_msg = msg
@@ -93,6 +98,9 @@ class RobotControl():
     def get_laser_summit(self, pos):
         time.sleep(1)
         return self.summit_laser_msg.ranges[pos]
+
+    def get_laser_full_summit(self):
+        return self.summit_laser_msg.ranges
 
     def get_front_laser(self):
         time.sleep(1)
